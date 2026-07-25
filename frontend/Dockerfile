@@ -2,7 +2,7 @@
 # VITE_* values are baked in at BUILD time; the code defaults (src/services/api.js)
 # are /api + sensor-hub, and .dockerignore excludes any local .env, so the image
 # build is deterministic no matter what's lying around the working tree.
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
