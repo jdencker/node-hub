@@ -137,7 +137,7 @@ interactive docs at <http://localhost:8000/docs> or through the UI proxy at
 ## Development
 
 Running the stack needs only Docker; the tooling below is for working on the
-code: [uv](https://docs.astral.sh/uv/) 0.9.1, Python 3.11, and Node 22+.
+code: [uv](https://docs.astral.sh/uv/) 0.11.32, Python 3.11, and Node 22+.
 
 ```bash
 make setup           # backend: uv sync (locked, dev extras) · frontend: npm ci

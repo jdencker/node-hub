@@ -1,6 +1,6 @@
 FROM python:3.11.15-slim-bookworm
 
-COPY --from=ghcr.io/astral-sh/uv:0.9.1 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /uvx /bin/
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
