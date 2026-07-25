@@ -1,7 +1,7 @@
 {
   "name": "node-hub-dashboard",
   "type": "module",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "React dashboard for monitoring and controlling a fleet of Raspberry Pi sensor nodes.",
   "author": "Jonathan Dencker",
