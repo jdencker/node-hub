@@ -1,0 +1,74 @@
+# Node Hub — full stack: Postgres + hub API (FastAPI) + web UI (nginx-served React).
+#
+#   ./start_containers.sh          dev: UI on http://localhost:3003
+#   ./start_containers.sh prod     prod: layers compose.prod.yaml (UI on :80)
+#
+# Runtime configuration comes from ./.env. Compose injects its NODE_HUB_*
+# values into the backend and translates the database values into PostgreSQL's
+# required POSTGRES_* variables, keeping both services synchronized.
+name: node-hub
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${NODE_HUB_DATABASE_USER}
+      POSTGRES_PASSWORD: ${NODE_HUB_DATABASE_PASSWORD}
+      POSTGRES_DB: ${NODE_HUB_DATABASE_NAME}
+    ports:
+      # Published for psql/debugging only; loopback keeps it off the LAN.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # postgres:18 keeps data in a versioned subdir under /var/lib/postgresql —
+      # mount the PARENT dir (not .../data) or persistence silently breaks.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "pg_isready -U ${NODE_HUB_DATABASE_USER} -d ${NODE_HUB_DATABASE_NAME}"
+      ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build: ./backend
+    env_file:
+      - .env
+    environment:
+      # The root .env uses localhost for bare development
+      NODE_HUB_DATABASE_HOST: db
+    ports:
+      # Loopback-only debug port (curl, /docs). The UI reaches the API through
+      # the frontend's same-origin /api reverse proxy, never this port.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Daily CSV exports — bind-mounted so they survive image rebuilds and
+      # are readable straight off the host.
+      - ./backup_data:/app/backup_data
+      - ./logs:/app/logs
+    healthcheck:
+      # stdlib-only probe: the slim image ships no curl/wget.
+      test: [
+        "CMD",
+        "python",
+        "-c",
+        "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3)"
+      ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend # multi-stage: vite build -> nginx serve + /api proxy
+    ports:
+      - "3003:80"
+    depends_on:
+      - backend # start order, so nginx can resolve `backend` at boot
+
+volumes:
+  pgdata:

@@ -1,0 +1,8 @@
+.DS_Store*
+.venv/
+*.env
+.vscode/
+.claude/
+# CSV backup exports (bind mount target of the backend container)
+backup_data/
+logs/

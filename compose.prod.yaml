@@ -1,0 +1,19 @@
+# Production overlay — ALWAYS layered on the base, never run alone:
+#
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+#   (or: ./start_containers.sh prod)
+#
+# The base file defines the stack; this only retunes it for an always-on host.
+services:
+  frontend:
+    # !override REPLACES the dev port list instead of appending to it
+    # (plain lists merge on overlay; needs Compose >= 2.24).
+    ports: !override
+      - "80:80"
+    restart: unless-stopped
+
+  backend:
+    restart: unless-stopped
+
+  db:
+    restart: unless-stopped

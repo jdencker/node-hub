@@ -1,0 +1,9 @@
+node_modules
+build
+# Never let a stray local .env override the baked-in /api default.
+.env
+.env.*
+.claude
+.DS_Store
+nginx/certs
+var
